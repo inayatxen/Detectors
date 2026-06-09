@@ -9,6 +9,7 @@ import PaymentAndUpload from "@/components/PaymentAndUpload";
 import TheftUpdate from "@/components/TheftUpdate";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { MapPin, Download, ArrowLeft, ArrowUpDown, ArrowUp, ArrowDown, LogOut } from "lucide-react";
 import ThemeToggle from "@/components/ThemeToggle";
 import ModifiedDataDownload from "@/components/ModifiedDataDownload";
@@ -38,6 +39,7 @@ const Index = () => {
   const [recoveryEnd, setRecoveryEnd] = useState("");
   const [theftStart, setTheftStart] = useState("");
   const [theftEnd, setTheftEnd] = useState("");
+  const [selectedImage, setSelectedImage] = useState<string | null>(null);
 
   const handleLogout = useCallback(async () => {
     await supabase.auth.signOut();
@@ -568,9 +570,7 @@ const Index = () => {
                           <td className="px-2 py-1.5 text-muted-foreground whitespace-nowrap min-w-fit">{method || "—"}</td>
                           <td className="px-2 py-1.5 min-w-fit" onClick={(e) => e.stopPropagation()}>
                             {theftPic ? (
-                              <a href={theftPic} target="_blank" rel="noopener noreferrer">
-                                <img src={theftPic} alt="theft" className="h-10 w-10 object-cover rounded" onError={(e) => ((e.target as HTMLImageElement).style.display = "none")} />
-                              </a>
+                              <button onClick={() => setSelectedImage(theftPic)} className="text-primary underline hover:no-underline">View</button>
                             ) : "—"}
                           </td>
                           <td className="px-2 py-1.5 min-w-fit" onClick={(e) => e.stopPropagation()}>
@@ -692,6 +692,12 @@ const Index = () => {
       <footer className="mt-auto py-4 text-center text-xs text-muted-foreground border-t border-border/50">
         Designed By Engr. Inayatullah
       </footer>
+
+      <Dialog open={selectedImage !== null} onOpenChange={(open) => !open && setSelectedImage(null)}>
+        <DialogContent className="max-w-2xl">
+          {selectedImage && <img src={selectedImage} alt="theft" className="w-full h-auto" />}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
