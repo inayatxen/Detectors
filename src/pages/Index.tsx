@@ -1,4 +1,4 @@
-import { useState, useCallback, useMemo } from "react";
+import { useState, useCallback, useMemo, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import pescoLogo from "@/assets/pesco-logo.png";
 import { supabase } from "@/lib/supabase";
@@ -279,6 +279,12 @@ const Index = () => {
     else toast.success(`Found ${allData.length} theft cases`);
     setLoading(false);
   }, [theftStart, theftEnd, theftFilters, subDivisionFilter, reportingDateFilter]);
+
+  useEffect(() => {
+    if (view === "theft") {
+      displayTheft();
+    }
+  }, [view, subDivisionFilter, reportingDateFilter, displayTheft]);
 
   const downloadExcel = useCallback(async () => {
     toast.info("Fetching filtered records…");
