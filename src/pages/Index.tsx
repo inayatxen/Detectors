@@ -9,7 +9,7 @@ import PaymentAndUpload from "@/components/PaymentAndUpload";
 import TheftUpdate from "@/components/TheftUpdate";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuCheckboxItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Checkbox } from "@/components/ui/checkbox";
 import { MapPin, Download, ArrowLeft, ArrowUpDown, ArrowUp, ArrowDown, LogOut, Filter } from "lucide-react";
@@ -818,6 +818,7 @@ const Index = () => {
 
       <Dialog open={selectedImage !== null} onOpenChange={(open) => !open && setSelectedImage(null)}>
         <DialogContent className="max-w-2xl">
+          <DialogTitle className="sr-only">Theft Picture</DialogTitle>
           {selectedImage && <img src={selectedImage} alt="theft" className="w-full h-auto" />}
         </DialogContent>
       </Dialog>
