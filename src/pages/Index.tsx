@@ -572,35 +572,45 @@ const Index = () => {
                                 <Filter className="h-3.5 w-3.5" />
                               </Button>
                             </DropdownMenuTrigger>
-                            <DropdownMenuContent align="start" className="w-48">
+                            <DropdownMenuContent align="start" className="w-56">
                               {getUniqueSubDivisions().length === 0 ? (
                                 <div className="px-2 py-1.5 text-xs text-muted-foreground">No options</div>
                               ) : (
-                                <>
-                                  {subDivisionFilter.length > 0 && (
-                                    <button
-                                      onClick={() => setSubDivisionFilter([])}
-                                      className="w-full text-left px-2 py-1.5 text-xs hover:bg-accent text-destructive"
-                                    >
-                                      Clear ({subDivisionFilter.length})
-                                    </button>
-                                  )}
+                                <div className="space-y-1 p-1">
+                                  <button
+                                    onClick={(e) => {
+                                      e.preventDefault();
+                                      const allVals = getUniqueSubDivisions();
+                                      setSubDivisionFilter(subDivisionFilter.length === allVals.length ? [] : allVals);
+                                    }}
+                                    className="w-full text-left px-2 py-1.5 text-xs hover:bg-accent rounded flex items-center gap-2"
+                                  >
+                                    <Checkbox
+                                      checked={subDivisionFilter.length === getUniqueSubDivisions().length && getUniqueSubDivisions().length > 0}
+                                      className="h-3 w-3"
+                                    />
+                                    <span className="font-semibold">All</span>
+                                  </button>
                                   {getUniqueSubDivisions().map((val) => (
-                                    <DropdownMenuCheckboxItem
+                                    <button
                                       key={val}
-                                      checked={subDivisionFilter.includes(val)}
-                                      onCheckedChange={(checked) => {
-                                        const next = checked
-                                          ? [...subDivisionFilter, val]
-                                          : subDivisionFilter.filter((v) => v !== val);
+                                      onClick={(e) => {
+                                        e.preventDefault();
+                                        const next = subDivisionFilter.includes(val)
+                                          ? subDivisionFilter.filter((v) => v !== val)
+                                          : [...subDivisionFilter, val];
                                         setSubDivisionFilter(next);
                                       }}
-                                      className="text-xs"
+                                      className="w-full text-left px-2 py-1.5 text-xs hover:bg-accent rounded flex items-center gap-2"
                                     >
-                                      {val}
-                                    </DropdownMenuCheckboxItem>
+                                      <Checkbox
+                                        checked={subDivisionFilter.includes(val)}
+                                        className="h-3 w-3"
+                                      />
+                                      <span className="truncate">{val}</span>
+                                    </button>
                                   ))}
-                                </>
+                                </div>
                               )}
                             </DropdownMenuContent>
                           </DropdownMenu>
@@ -627,35 +637,45 @@ const Index = () => {
                                 <Filter className="h-3.5 w-3.5" />
                               </Button>
                             </DropdownMenuTrigger>
-                            <DropdownMenuContent align="start" className="w-48 max-h-64 overflow-y-auto">
+                            <DropdownMenuContent align="start" className="w-56 max-h-64 overflow-y-auto">
                               {getUniqueDates().length === 0 ? (
                                 <div className="px-2 py-1.5 text-xs text-muted-foreground">No options</div>
                               ) : (
-                                <>
-                                  {reportingDateFilter.length > 0 && (
-                                    <button
-                                      onClick={() => setReportingDateFilter([])}
-                                      className="w-full text-left px-2 py-1.5 text-xs hover:bg-accent text-destructive"
-                                    >
-                                      Clear ({reportingDateFilter.length})
-                                    </button>
-                                  )}
+                                <div className="space-y-1 p-1">
+                                  <button
+                                    onClick={(e) => {
+                                      e.preventDefault();
+                                      const allVals = getUniqueDates();
+                                      setReportingDateFilter(reportingDateFilter.length === allVals.length ? [] : allVals);
+                                    }}
+                                    className="w-full text-left px-2 py-1.5 text-xs hover:bg-accent rounded flex items-center gap-2"
+                                  >
+                                    <Checkbox
+                                      checked={reportingDateFilter.length === getUniqueDates().length && getUniqueDates().length > 0}
+                                      className="h-3 w-3"
+                                    />
+                                    <span className="font-semibold">All</span>
+                                  </button>
                                   {getUniqueDates().map((val) => (
-                                    <DropdownMenuCheckboxItem
+                                    <button
                                       key={val}
-                                      checked={reportingDateFilter.includes(val)}
-                                      onCheckedChange={(checked) => {
-                                        const next = checked
-                                          ? [...reportingDateFilter, val]
-                                          : reportingDateFilter.filter((v) => v !== val);
+                                      onClick={(e) => {
+                                        e.preventDefault();
+                                        const next = reportingDateFilter.includes(val)
+                                          ? reportingDateFilter.filter((v) => v !== val)
+                                          : [...reportingDateFilter, val];
                                         setReportingDateFilter(next);
                                       }}
-                                      className="text-xs"
+                                      className="w-full text-left px-2 py-1.5 text-xs hover:bg-accent rounded flex items-center gap-2"
                                     >
-                                      {val}
-                                    </DropdownMenuCheckboxItem>
+                                      <Checkbox
+                                        checked={reportingDateFilter.includes(val)}
+                                        className="h-3 w-3"
+                                      />
+                                      <span className="truncate">{val}</span>
+                                    </button>
                                   ))}
-                                </>
+                                </div>
                               )}
                             </DropdownMenuContent>
                           </DropdownMenu>
