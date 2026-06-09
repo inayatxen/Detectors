@@ -280,11 +280,6 @@ const Index = () => {
     setLoading(false);
   }, [theftStart, theftEnd, theftFilters, subDivisionFilter, reportingDateFilter]);
 
-  useEffect(() => {
-    if (view === "theft") {
-      displayTheft();
-    }
-  }, [view, subDivisionFilter, reportingDateFilter, displayTheft]);
 
   const downloadExcel = useCallback(async () => {
     toast.info("Fetching filtered records…");
@@ -360,6 +355,104 @@ const Index = () => {
       if (val && String(val).trim()) vals.add(String(val));
     });
     return Array.from(vals).sort().reverse();
+  };
+
+  const handleSubDivisionFilterChange = async (newFilter: string[]) => {
+    setSubDivisionFilter(newFilter);
+    setLoading(true);
+    setRecords([]);
+    setSelectedRecord(null);
+    setSortKey(null);
+    setSortDir("asc");
+    const pageSize = 1000;
+    let allData: Record<string, any>[] = [];
+    let from = 0;
+
+    while (true) {
+      let q = supabase
+        .from(TABLE_NAME)
+        .select("*")
+        .not("Reporting Date", "is", null);
+
+      if (theftStart && theftStart.trim()) q = q.gte("Reporting Date", theftStart);
+      if (theftEnd && theftEnd.trim()) q = q.lte("Reporting Date", theftEnd);
+
+      if (newFilter.length > 0) q = q.in("Sub Division", newFilter);
+      if (reportingDateFilter.length > 0) q = q.in("Reporting Date", reportingDateFilter);
+
+      if (Object.keys(theftFilters).length > 0) {
+        Object.entries(theftFilters).forEach(([key, vals]) => {
+          if (vals && vals.length > 0) {
+            q = q.in(key, vals);
+          }
+        });
+      }
+
+      const { data, error } = await q.range(from, from + pageSize - 1);
+      if (error) {
+        toast.error("Fetch failed: " + error.message);
+        setLoading(false);
+        return;
+      }
+      if (!data || data.length === 0) break;
+      allData = allData.concat(data);
+      if (data.length < pageSize) break;
+      from += pageSize;
+    }
+
+    setRecords(allData);
+    if (allData.length === 0) toast.info("No theft cases found");
+    else toast.success(`Found ${allData.length} theft cases`);
+    setLoading(false);
+  };
+
+  const handleReportingDateFilterChange = async (newFilter: string[]) => {
+    setReportingDateFilter(newFilter);
+    setLoading(true);
+    setRecords([]);
+    setSelectedRecord(null);
+    setSortKey(null);
+    setSortDir("asc");
+    const pageSize = 1000;
+    let allData: Record<string, any>[] = [];
+    let from = 0;
+
+    while (true) {
+      let q = supabase
+        .from(TABLE_NAME)
+        .select("*")
+        .not("Reporting Date", "is", null);
+
+      if (theftStart && theftStart.trim()) q = q.gte("Reporting Date", theftStart);
+      if (theftEnd && theftEnd.trim()) q = q.lte("Reporting Date", theftEnd);
+
+      if (subDivisionFilter.length > 0) q = q.in("Sub Division", subDivisionFilter);
+      if (newFilter.length > 0) q = q.in("Reporting Date", newFilter);
+
+      if (Object.keys(theftFilters).length > 0) {
+        Object.entries(theftFilters).forEach(([key, vals]) => {
+          if (vals && vals.length > 0) {
+            q = q.in(key, vals);
+          }
+        });
+      }
+
+      const { data, error } = await q.range(from, from + pageSize - 1);
+      if (error) {
+        toast.error("Fetch failed: " + error.message);
+        setLoading(false);
+        return;
+      }
+      if (!data || data.length === 0) break;
+      allData = allData.concat(data);
+      if (data.length < pageSize) break;
+      from += pageSize;
+    }
+
+    setRecords(allData);
+    if (allData.length === 0) toast.info("No theft cases found");
+    else toast.success(`Found ${allData.length} theft cases`);
+    setLoading(false);
   };
 
   return (
@@ -587,7 +680,7 @@ const Index = () => {
                                     onClick={(e) => {
                                       e.preventDefault();
                                       const allVals = getUniqueSubDivisions();
-                                      setSubDivisionFilter(subDivisionFilter.length === allVals.length ? [] : allVals);
+                                      handleSubDivisionFilterChange(subDivisionFilter.length === allVals.length ? [] : allVals);
                                     }}
                                     className="w-full text-left px-2 py-1.5 text-xs hover:bg-accent rounded flex items-center gap-2 cursor-pointer"
                                   >
@@ -605,7 +698,7 @@ const Index = () => {
                                         const next = subDivisionFilter.includes(val)
                                           ? subDivisionFilter.filter((v) => v !== val)
                                           : [...subDivisionFilter, val];
-                                        setSubDivisionFilter(next);
+                                        handleSubDivisionFilterChange(next);
                                       }}
                                       className="w-full text-left px-2 py-1.5 text-xs hover:bg-accent rounded flex items-center gap-2 cursor-pointer"
                                     >
@@ -652,7 +745,7 @@ const Index = () => {
                                     onClick={(e) => {
                                       e.preventDefault();
                                       const allVals = getUniqueDates();
-                                      setReportingDateFilter(reportingDateFilter.length === allVals.length ? [] : allVals);
+                                      handleReportingDateFilterChange(reportingDateFilter.length === allVals.length ? [] : allVals);
                                     }}
                                     className="w-full text-left px-2 py-1.5 text-xs hover:bg-accent rounded flex items-center gap-2 cursor-pointer"
                                   >
@@ -670,7 +763,7 @@ const Index = () => {
                                         const next = reportingDateFilter.includes(val)
                                           ? reportingDateFilter.filter((v) => v !== val)
                                           : [...reportingDateFilter, val];
-                                        setReportingDateFilter(next);
+                                        handleReportingDateFilterChange(next);
                                       }}
                                       className="w-full text-left px-2 py-1.5 text-xs hover:bg-accent rounded flex items-center gap-2 cursor-pointer"
                                     >
