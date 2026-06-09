@@ -10,7 +10,9 @@ import TheftUpdate from "@/components/TheftUpdate";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { MapPin, Download, ArrowLeft, ArrowUpDown, ArrowUp, ArrowDown, LogOut } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuCheckboxItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Checkbox } from "@/components/ui/checkbox";
+import { MapPin, Download, ArrowLeft, ArrowUpDown, ArrowUp, ArrowDown, LogOut, Filter } from "lucide-react";
 import ThemeToggle from "@/components/ThemeToggle";
 import ModifiedDataDownload from "@/components/ModifiedDataDownload";
 import TheftDataDownload from "@/components/TheftDataDownload";
@@ -40,6 +42,8 @@ const Index = () => {
   const [theftStart, setTheftStart] = useState("");
   const [theftEnd, setTheftEnd] = useState("");
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  const [subDivisionFilter, setSubDivisionFilter] = useState<string[]>([]);
+  const [reportingDateFilter, setReportingDateFilter] = useState<string[]>([]);
 
   const handleLogout = useCallback(async () => {
     await supabase.auth.signOut();
@@ -247,6 +251,9 @@ const Index = () => {
       if (theftStart && theftStart.trim()) q = q.gte("Reporting Date", theftStart);
       if (theftEnd && theftEnd.trim()) q = q.lte("Reporting Date", theftEnd);
 
+      if (subDivisionFilter.length > 0) q = q.in("Sub Division", subDivisionFilter);
+      if (reportingDateFilter.length > 0) q = q.in("Reporting Date", reportingDateFilter);
+
       if (Object.keys(theftFilters).length > 0) {
         Object.entries(theftFilters).forEach(([key, vals]) => {
           if (vals && vals.length > 0) {
@@ -271,7 +278,7 @@ const Index = () => {
     if (allData.length === 0) toast.info("No theft cases found");
     else toast.success(`Found ${allData.length} theft cases`);
     setLoading(false);
-  }, [theftStart, theftEnd, theftFilters]);
+  }, [theftStart, theftEnd, theftFilters, subDivisionFilter, reportingDateFilter]);
 
   const downloadExcel = useCallback(async () => {
     toast.info("Fetching filtered records…");
@@ -330,6 +337,24 @@ const Index = () => {
     XLSX.writeFile(wb, "PESCO_Results.xlsx");
     toast.success(`Downloaded ${records.length} displayed records`);
   }, [records]);
+
+  const getUniqueSubDivisions = () => {
+    const vals = new Set<string>();
+    records.forEach((r) => {
+      const val = r["Sub Division"];
+      if (val && String(val).trim()) vals.add(String(val));
+    });
+    return Array.from(vals).sort();
+  };
+
+  const getUniqueDates = () => {
+    const vals = new Set<string>();
+    records.forEach((r) => {
+      const val = r["Reporting Date"] || r.Reporting_Date || r.reporting_date;
+      if (val && String(val).trim()) vals.add(String(val));
+    });
+    return Array.from(vals).sort().reverse();
+  };
 
   return (
     <div className="min-h-screen flex flex-col bg-background transition-colors duration-300">
@@ -531,13 +556,111 @@ const Index = () => {
                   <thead className="bg-muted/70 sticky top-0 divide-x divide-border">
                     <tr className="text-left">
                       <th className="px-2 py-1.5 font-semibold text-foreground cursor-pointer select-none hover:bg-muted whitespace-nowrap min-w-fit" onClick={() => toggleSort("Reference")}>Reference<SortIcon col="Reference" /></th>
-                      <th className="px-2 py-1.5 font-semibold text-foreground cursor-pointer select-none hover:bg-muted whitespace-nowrap min-w-fit" onClick={() => toggleSort("Sub Division")}>Sub Division<SortIcon col="Sub Division" /></th>
+                      <th className="px-2 py-1.5 font-semibold text-foreground cursor-pointer select-none hover:bg-muted whitespace-nowrap min-w-fit">
+                        <div className="flex items-center justify-between gap-2">
+                          <span onClick={() => toggleSort("Sub Division")} className="cursor-pointer flex-1">
+                            Sub Division<SortIcon col="Sub Division" />
+                          </span>
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="h-5 px-1 hover:bg-muted/50"
+                                onClick={(e) => e.stopPropagation()}
+                              >
+                                <Filter className="h-3.5 w-3.5" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="start" className="w-48">
+                              {getUniqueSubDivisions().length === 0 ? (
+                                <div className="px-2 py-1.5 text-xs text-muted-foreground">No options</div>
+                              ) : (
+                                <>
+                                  {subDivisionFilter.length > 0 && (
+                                    <button
+                                      onClick={() => setSubDivisionFilter([])}
+                                      className="w-full text-left px-2 py-1.5 text-xs hover:bg-accent text-destructive"
+                                    >
+                                      Clear ({subDivisionFilter.length})
+                                    </button>
+                                  )}
+                                  {getUniqueSubDivisions().map((val) => (
+                                    <DropdownMenuCheckboxItem
+                                      key={val}
+                                      checked={subDivisionFilter.includes(val)}
+                                      onCheckedChange={(checked) => {
+                                        const next = checked
+                                          ? [...subDivisionFilter, val]
+                                          : subDivisionFilter.filter((v) => v !== val);
+                                        setSubDivisionFilter(next);
+                                      }}
+                                      className="text-xs"
+                                    >
+                                      {val}
+                                    </DropdownMenuCheckboxItem>
+                                  ))}
+                                </>
+                              )}
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </div>
+                      </th>
                       <th className="px-2 py-1.5 font-semibold text-foreground cursor-pointer select-none hover:bg-muted whitespace-nowrap min-w-fit" onClick={() => toggleSort("Name")}>Name<SortIcon col="Name" /></th>
                       <th className="px-2 py-1.5 font-semibold text-foreground cursor-pointer select-none hover:bg-muted whitespace-nowrap min-w-fit" onClick={() => toggleSort("Father")}>Father<SortIcon col="Father" /></th>
                       <th className="px-2 py-1.5 font-semibold text-foreground text-right cursor-pointer select-none hover:bg-muted whitespace-nowrap min-w-fit" onClick={() => toggleSort("S_Load")}>S_Load<SortIcon col="S_Load" /></th>
                       <th className="px-2 py-1.5 font-semibold text-foreground text-right cursor-pointer select-none hover:bg-muted whitespace-nowrap min-w-fit" onClick={() => toggleSort("C/Load")}>C/Load<SortIcon col="C/Load" /></th>
                       <th className="px-2 py-1.5 font-semibold text-foreground cursor-pointer select-none hover:bg-muted whitespace-nowrap min-w-fit" onClick={() => toggleSort("Name of Reporting officer")}>Name of Reporting Officer<SortIcon col="Name of Reporting officer" /></th>
-                      <th className="px-2 py-1.5 font-semibold text-foreground cursor-pointer select-none hover:bg-muted whitespace-nowrap min-w-fit" onClick={() => toggleSort("Reporting Date")}>Reporting Date<SortIcon col="Reporting Date" /></th>
+                      <th className="px-2 py-1.5 font-semibold text-foreground cursor-pointer select-none hover:bg-muted whitespace-nowrap min-w-fit">
+                        <div className="flex items-center justify-between gap-2">
+                          <span onClick={() => toggleSort("Reporting Date")} className="cursor-pointer flex-1">
+                            Reporting Date<SortIcon col="Reporting Date" />
+                          </span>
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="h-5 px-1 hover:bg-muted/50"
+                                onClick={(e) => e.stopPropagation()}
+                              >
+                                <Filter className="h-3.5 w-3.5" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="start" className="w-48 max-h-64 overflow-y-auto">
+                              {getUniqueDates().length === 0 ? (
+                                <div className="px-2 py-1.5 text-xs text-muted-foreground">No options</div>
+                              ) : (
+                                <>
+                                  {reportingDateFilter.length > 0 && (
+                                    <button
+                                      onClick={() => setReportingDateFilter([])}
+                                      className="w-full text-left px-2 py-1.5 text-xs hover:bg-accent text-destructive"
+                                    >
+                                      Clear ({reportingDateFilter.length})
+                                    </button>
+                                  )}
+                                  {getUniqueDates().map((val) => (
+                                    <DropdownMenuCheckboxItem
+                                      key={val}
+                                      checked={reportingDateFilter.includes(val)}
+                                      onCheckedChange={(checked) => {
+                                        const next = checked
+                                          ? [...reportingDateFilter, val]
+                                          : reportingDateFilter.filter((v) => v !== val);
+                                        setReportingDateFilter(next);
+                                      }}
+                                      className="text-xs"
+                                    >
+                                      {val}
+                                    </DropdownMenuCheckboxItem>
+                                  ))}
+                                </>
+                              )}
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </div>
+                      </th>
                       <th className="px-2 py-1.5 font-semibold text-foreground cursor-pointer select-none hover:bg-muted whitespace-nowrap min-w-fit" onClick={() => toggleSort("Method")}>Method<SortIcon col="Method" /></th>
                       <th className="px-2 py-1.5 font-semibold text-foreground whitespace-nowrap min-w-fit">Theft Pic</th>
                       <th className="px-2 py-1.5 font-semibold text-foreground whitespace-nowrap min-w-fit">Media</th>
