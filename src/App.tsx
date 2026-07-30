@@ -8,10 +8,27 @@ import Index from "./pages/Index.tsx";
 import Auth from "./pages/Auth.tsx";
 import NotFound from "./pages/NotFound.tsx";
 import ProtectedRoute from "./components/ProtectedRoute";
+import { isSupabaseConfigured } from "@/lib/supabase";
 
 const queryClient = new QueryClient();
 
-const App = () => (
+const SupabaseConfigurationMessage = () => (
+  <main className="flex min-h-screen items-center justify-center bg-slate-950 p-6 text-slate-100">
+    <section className="w-full max-w-lg rounded-lg border border-slate-800 bg-slate-900 p-6 shadow-xl">
+      <h1 className="text-xl font-semibold">Supabase configuration required</h1>
+      <p className="mt-3 text-sm text-slate-300">
+        Add VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY to the app environment, then reload the application.
+      </p>
+    </section>
+  </main>
+);
+
+const App = () => {
+  if (!isSupabaseConfigured) {
+    return <SupabaseConfigurationMessage />;
+  }
+
+  return (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
       <Toaster />
@@ -34,6 +51,7 @@ const App = () => (
       <Analytics />
     </TooltipProvider>
   </QueryClientProvider>
-);
+  );
+};
 
 export default App;
